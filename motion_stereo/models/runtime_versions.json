@@ -1,0 +1,14 @@
+{
+  "scope": "validated laptop environment; no claim for Jetson Python3.8",
+  "versions": {
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.3",
+    "opencv-python": "5.0.0.93",
+    "onnxruntime": "1.31.1",
+    "kornia": "0.9.2",
+    "kornia-rs": "0.2.0",
+    "lightglue": "0.0"
+  },
+  "device": "cpu"
+}

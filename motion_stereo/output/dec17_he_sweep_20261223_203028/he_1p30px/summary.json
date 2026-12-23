@@ -1,0 +1,36 @@
+{
+  "measured_pairs": 16,
+  "successful_pairs": 16,
+  "successful_stage_timings": {
+    "features_matching_ms": {
+      "median_ms": 280.2163214655593,
+      "p90_ms": 313.8773094979115
+    },
+    "geometry_ms": {
+      "median_ms": 61.40674650669098,
+      "p90_ms": 67.05170252826065
+    },
+    "depth_prepare_ms": {
+      "median_ms": 29.344148992095143,
+      "p90_ms": 30.964977981057018
+    },
+    "depth_inference_copy_ms": {
+      "median_ms": 136.57212647376582,
+      "p90_ms": 137.35379499848932
+    },
+    "correction_ms": {
+      "median_ms": 101.0099885170348,
+      "p90_ms": 128.00009251805022
+    },
+    "total_ms": {
+      "median_ms": 632.1118149789982,
+      "p90_ms": 644.5075594820082
+    }
+  },
+  "pipe_mae_cm": 7.514748043278619,
+  "matcher": "superpoint-lightglue",
+  "geometry_setup_ms": 7.537922938354313,
+  "correction_backend": "native",
+  "feature_models_setup_ms": 6821.156260091811,
+  "depth_engine_and_buffers_setup_ms": 2955.464362981729
+}

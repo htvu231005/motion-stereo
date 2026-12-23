@@ -1,0 +1,10 @@
+{
+  "weights_directory": "motion_stereo/models",
+  "native_binary": "build/jetson_motion/step2_motion_stereo",
+  "depth_model": "motion_stereo/models/depth_anything_v2_metric_hypersim_vits_640x480.onnx",
+  "output_directory": "motion_stereo/output",
+  "max_keypoints": 1024,
+  "match_threshold": 0.1,
+  "torch_threads": 2,
+  "device": "cpu"
+}

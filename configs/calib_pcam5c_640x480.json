@@ -1,0 +1,37 @@
+{
+  "image_width": 640,
+  "image_height": 480,
+  "camera_matrix": {
+    "type_id": "opencv-matrix",
+    "rows": 3,
+    "cols": 3,
+    "dt": "d",
+    "data": [
+      604.106899490611,
+      0.0,
+      311.41076721859895,
+      0.0,
+      559.6450695088873,
+      209.61362347217852,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "distortion_coefficients": {
+    "type_id": "opencv-matrix",
+    "rows": 1,
+    "cols": 5,
+    "dt": "d",
+    "data": [
+      -0.43889675335649225,
+      0.2812849220268541,
+      -0.0024165490570401105,
+      9.026654267859418e-08,
+      -0.12574784650614582
+    ]
+  },
+  "status": "provisional_new_batch_only",
+  "source_images": "data/calib_images/capture_1794992545616593000",
+  "note": "Provisional, new batch only; fixed camera mode, crop, rotation and focus required. Output uses unchanged K and no ROI crop."
+}

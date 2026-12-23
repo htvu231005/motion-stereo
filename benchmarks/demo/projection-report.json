@@ -1,0 +1,66 @@
+{
+  "run": "complete-pipeline-check",
+  "depth_file": "depth_corrected_m.npy",
+  "depth_sha256": "3470314ca6c6db105f4c85195288063d11ab8cc8335e495de5089c230e855821",
+  "rgb_file": "undistorted_0001.png",
+  "rgb_sha256": "b93e62d70686927b1b06e0a18097a0b8f08a273850f023cbc0a8d98dcf19646f",
+  "calibration_file": "undistorted_camera.json",
+  "calibration_status": "provisional_new_batch_only",
+  "units": "meters",
+  "axes": {
+    "X": "image right",
+    "Y": "image down",
+    "Z": "optical axis forward"
+  },
+  "camera_matrix": [
+    [
+      603.3072387784047,
+      0.0,
+      300.8563762769421
+    ],
+    [
+      0.0,
+      558.4729147046056,
+      259.5759684428516
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "width": 640,
+  "height": 480,
+  "points": 307200,
+  "min": [
+    -1.7516533136367798,
+    -1.739801287651062,
+    1.1044737100601196
+  ],
+  "max": [
+    1.3647798299789429,
+    0.5606783032417297,
+    4.079970359802246
+  ],
+  "max_reprojection_px": 2.0026011802982407e-05,
+  "baseline_m": 0.2,
+  "existing_depth_scale": {
+    "status": "scale_candidate_passed_internal_check",
+    "s": 0.8701394614197671,
+    "fit_pairs": 242,
+    "check_pairs": 123,
+    "occupied_cells_4x3": 12,
+    "check_median_relative_error": 0.09252944404409047,
+    "check_p90_relative_error": 0.2257912056154605,
+    "method": "regional",
+    "local_pixel_fraction": 0.7793684895833334,
+    "global_holdout_error": [
+      0.09252944404409047,
+      0.2257912056154605
+    ],
+    "regional_holdout_error": [
+      0.028395206760191805,
+      0.188824018099166
+    ]
+  }
+}

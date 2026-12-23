@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Stereo · Đám mây điểm 3D</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.55 system-ui, sans-serif; color: #e3eef6; background: #0c1520; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(1400px, 100%); margin: auto; padding: clamp(16px, 4vw, 40px); }
+  h1 { margin: 0; font-size: clamp(25px, 3vw, 38px); font-weight: 650; }
+  h2 { margin: 0 0 8px; font-size: 16px; }
+  p { margin: 8px 0; }
+  header p, .muted { color: #a2b7c9; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 20px; margin-top: 20px; }
+  .stage, aside { background: #111e2c; border: 1px solid #283c4d; border-radius: 12px; }
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; }
+  button { color: inherit; background: #192c3e; border: 1px solid #3b5468; border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button:hover, button:focus-visible, button[aria-pressed="true"] { background: #225266; border-color: #76c8db; }
+  canvas { display: block; width: 100%; aspect-ratio: 10/7; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .readout { border-top: 1px solid #283c4d; padding: 10px 12px; min-height: 44px; font-variant-numeric: tabular-nums; }
+  aside { padding: 15px; align-self: start; }
+  aside img { display: block; width: 100%; border-radius: 5px; }
+  aside section + section { border-top: 1px solid #283c4d; margin-top: 15px; padding-top: 15px; }
+  .formula { color: #92dbe6; font-family: ui-monospace, monospace; font-size: 15px; overflow-wrap: anywhere; }
+  @media (max-width: 840px) { .layout { grid-template-columns: 1fr; } aside img { max-width: 370px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Đám mây điểm Motion Stereo</h1>
+    <p>Ảnh B · <span id="point-count"></span> điểm · đơn vị mét</p>
+  </header>
+  <div class="layout">
+    <section class="stage" aria-label="Đám mây điểm tương tác">
+      <div class="bar">
+        <button type="button" data-view="oblique" aria-pressed="true">Góc xiên</button>
+        <button type="button" data-view="front" aria-pressed="false">Chính diện</button>
+        <button type="button" data-view="top" aria-pressed="false">Từ trên</button>
+        <button type="button" data-view="side" aria-pressed="false">Từ bên</button>
+        <span class="muted">Kéo để xoay · Cuộn để thu phóng</span>
+      </div>
+      <canvas id="cloud" width="1000" height="700" tabindex="0"
+        aria-label="Hình chiếu đám mây điểm. Dùng phím mũi tên để xoay, hoặc bấm vào điểm để xem tọa độ."></canvas>
+      <div id="readout" class="readout" aria-live="polite">Bấm vào một điểm để xem pixel và tọa độ 3D.</div>
+    </section>
+    <aside>
+      <section>
+        <h2>Ảnh B đã khử méo</h2>
+        <img alt="Ảnh B dùng để lấy màu cho đám mây điểm" src="data:image/jpeg;base64,__PHOTO__">
+        <p class="muted" id="source"></p>
+      </section>
+      <section>
+        <h2>Chiếu ngược từng pixel</h2>
+        <p class="formula">P = Z · K⁻¹[u, v, 1]ᵀ</p>
+        <p>Z lấy trực tiếp từ bản đồ chiều sâu đã hiệu chỉnh. Màu lấy từ cùng pixel của ảnh B.</p>
+        <p class="muted">Gốc tại tâm camera B. X sang phải, Y xuống dưới, Z hướng về phía trước.</p>
+      </section>
+      <section>
+        <h2>Chiều sâu dọc trục Z</h2>
+        <p id="range"></p>
+        <p class="muted">Các điểm biểu diễn bề mặt nhìn thấy từ ảnh B.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script>
+"use strict";
+const report = __REPORT__;
+const packedPixels = "__PIXELS__";
+const decode = (encoded) => Uint8Array.from(atob(encoded), value => value.charCodeAt(0));
+const xyz = new Float32Array(decode("__XYZ__").buffer);
+const rgb = decode("__RGB__");
+const pixelIds = packedPixels ? new Uint32Array(decode(packedPixels).buffer) : null;
+const canvas = document.getElementById("cloud");
+const context = canvas.getContext("2d", {alpha: false});
+const width = canvas.width;
+const height = canvas.height;
+const image = context.createImageData(width, height);
+const pixels = new Uint32Array(image.data.buffer);
+const depthBuffer = new Float32Array(width * height);
+const visible = new Int32Array(width * height);
+const midpoint = report.min.map((low, axis) => (low + report.max[axis]) * 0.5);
+const span = Math.max(...report.max.map((high, axis) => high - report.min[axis]));
+const views = { oblique: [-0.57, 0.35], front: [0, 0], top: [0, -Math.PI / 2], side: [-Math.PI / 2, 0] };
+const meters = (value) => value.toLocaleString("vi-VN", {minimumFractionDigits: 3, maximumFractionDigits: 3});
+document.getElementById("point-count").textContent = report.points.toLocaleString("vi-VN");
+document.getElementById("source").textContent = report.rgb_file + " · " + report.depth_file;
+document.getElementById("range").textContent = meters(report.min[2]) + "–" + meters(report.max[2]) + " m";
+
+let yaw, pitch, zoom, selected = -1, pointer = null, redrawPending = false;
+function setView(view) {
+  [yaw, pitch] = views[view];
+  zoom = 1;
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  });
+  schedule();
+}
+function schedule() {
+  if (redrawPending) return;
+  redrawPending = true;
+  requestAnimationFrame(() => {
+    redrawPending = false;
+    render();
+  });
+}
+function render() {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const scale = Math.min(width, height) * 0.78 * zoom / span;
+  pixels.fill(0xff1a1310);
+  depthBuffer.fill(Infinity);
+  visible.fill(-1);
+  let selectedPosition;
+  for (let index = 0, offset = 0; index < report.points; index++, offset += 3) {
+    const x = xyz[offset] - midpoint[0], y = xyz[offset + 1] - midpoint[1], z = xyz[offset + 2] - midpoint[2];
+    const zRot = sy * x + cy * z;
+    const sx = Math.round(width * 0.5 + scale * (cy * x - sy * z));
+    const syScreen = Math.round(height * 0.5 + scale * (cp * y - sp * zRot));
+    const distance = sp * y + cp * zRot;
+    if (sx < 0 || sx >= width - 1 || syScreen < 0 || syScreen >= height - 1) continue;
+    if (selected === index) selectedPosition = [sx, syScreen];
+    const color = 0xff000000 | (rgb[offset + 2] << 16) | (rgb[offset + 1] << 8) | rgb[offset];
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 2; col++) {
+        const screen = (syScreen + row) * width + sx + col;
+        if (distance < depthBuffer[screen]) {
+          depthBuffer[screen] = distance;
+          pixels[screen] = color;
+          visible[screen] = index;
+        }
+      }
+    }
+  }
+  context.putImageData(image, 0, 0);
+
+  const bar = scale * 0.25;
+  context.strokeStyle = context.fillStyle = "#b9dce4";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(24, height - 35);
+  context.lineTo(24 + bar, height - 35);
+  context.stroke();
+  context.font = "15px system-ui";
+  context.fillText("0,25 m", 24, height - 11);
+  if (selectedPosition) {
+    context.beginPath();
+    context.arc(...selectedPosition, 8, 0, Math.PI * 2);
+    context.stroke();
+  }
+}
+function inspect(event) {
+  const box = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - box.left) * width / box.width);
+  const y = Math.floor((event.clientY - box.top) * height / box.height);
+  if (x < 0 || x >= width || y < 0 || y >= height) return;
+  const index = visible[y * width + x];
+  const readout = document.getElementById("readout");
+  if (index < 0) {
+    selected = -1;
+    readout.textContent = "Bấm vào một điểm để xem pixel và tọa độ 3D.";
+    schedule();
+    return;
+  }
+  selected = index;
+  const pixel = pixelIds ? pixelIds[index] : index;
+  const u = pixel % report.width, v = Math.floor(pixel / report.width);
+  const position = xyz.subarray(index * 3, index * 3 + 3);
+  readout.textContent = "Pixel (" + u + ", " + v + ") · X " + meters(position[0]) + " m · Y " +
+    meters(position[1]) + " m · Z " + meters(position[2]) + " m · L " + meters(Math.hypot(...position)) + " m";
+  schedule();
+}
+document.querySelectorAll("[data-view]").forEach(button =>
+  button.addEventListener("click", () => setView(button.dataset.view))
+);
+canvas.addEventListener("pointerdown", event => {
+  pointer = { x: event.clientX, y: event.clientY, moved: false };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove", event => {
+  if (!pointer) return;
+  const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+  if (!pointer.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+  yaw += dx * 0.009;
+  pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch + dy * 0.009));
+  pointer = { x: event.clientX, y: event.clientY, moved: true };
+  document.querySelectorAll("[data-view]").forEach(button => button.setAttribute("aria-pressed", "false"));
+  schedule();
+});
+canvas.addEventListener("pointerup", event => {
+  if (pointer && !pointer.moved) inspect(event);
+  pointer = null;
+});
+canvas.addEventListener("pointercancel", () => { pointer = null; });
+canvas.addEventListener("wheel", event => {
+  event.preventDefault();
+  zoom = Math.max(0.4, Math.min(3, zoom * Math.exp(-event.deltaY * 0.001)));
+  schedule();
+}, { passive: false });
+canvas.addEventListener("keydown", event => {
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+  event.preventDefault();
+  yaw += event.key === "ArrowLeft" ? -0.09 : event.key === "ArrowRight" ? 0.09 : 0;
+  pitch += event.key === "ArrowUp" ? -0.09 : event.key === "ArrowDown" ? 0.09 : 0;
+  pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
+  schedule();
+});
+setView("oblique");
+</script>
+</body>
+</html>

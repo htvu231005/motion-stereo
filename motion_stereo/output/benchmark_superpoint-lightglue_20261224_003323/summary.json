@@ -1,0 +1,34 @@
+{
+  "measured_pairs": 16,
+  "successful_pairs": 16,
+  "matcher": "superpoint-lightglue",
+  "homography_essential_px": 1.35,
+  "max_reprojection_px": 1.5,
+  "pipe_mae_cm": 6.972883466537002,
+  "successful_stage_timings": {
+    "features_matching_ms": {
+      "median_ms": 276.9777534995228,
+      "p90_ms": 311.3136309548281
+    },
+    "geometry_ms": {
+      "median_ms": 54.544683487620205,
+      "p90_ms": 59.18557057157159
+    },
+    "depth_prepare_ms": {
+      "median_ms": 27.988159970846027,
+      "p90_ms": 29.748873959761113
+    },
+    "depth_inference_copy_ms": {
+      "median_ms": 136.33987004868686,
+      "p90_ms": 136.5730229881592
+    },
+    "correction_ms": {
+      "median_ms": 99.31388805853203,
+      "p90_ms": 131.3252220279537
+    },
+    "total_ms": {
+      "median_ms": 618.6994769377634,
+      "p90_ms": 632.1382244932465
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+build/
+weights/
+motion_stereo/models/*.onnx
+motion_stereo/models/*.pth
+motion_stereo/models/torch_hub/
+motion_stereo/third_party/xfeat/weights/*.onnx
+third_party/onnxruntime-linux-aarch64-1.16.3/
+motion_stereo/output/*
+!motion_stereo/output/dec17_he_sweep_20261223_203028/
+!motion_stereo/output/benchmark_superpoint-lightglue_20261224_003323/

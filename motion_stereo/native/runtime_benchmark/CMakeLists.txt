@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+project(motion_geometry_runtime LANGUAGES CXX)
+
+find_package(OpenCV 4 REQUIRED COMPONENTS core imgproc calib3d features2d)
+add_library(motion_geometry_runtime SHARED geometry_runtime.cpp regional_depth_runtime.cpp ../src/motion_stereo.cpp)
+target_compile_features(motion_geometry_runtime PRIVATE cxx_std_17)
+target_include_directories(motion_geometry_runtime PRIVATE ../include ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(motion_geometry_runtime PRIVATE ${OpenCV_LIBS})
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set_source_files_properties(regional_depth_runtime.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()

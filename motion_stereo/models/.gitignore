@@ -1,0 +1,4 @@
+# Keep downloaded model binaries and the local inference cache out of source control.
+*.pth
+*.onnx
+torch_hub/

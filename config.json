@@ -1,0 +1,47 @@
+{
+  "mode": "pair",
+  "capture_dir": "motion_stereo/data/captures/capture_1797475269020489300",
+  "reference_image": "undistorted_0005.png",
+  "current_image": "undistorted_0001.png",
+  "baseline_m": 0.2,
+  "features": {
+    "matcher": "superpoint-lightglue",
+    "weights_directory": "motion_stereo/models",
+    "max_keypoints": 1024,
+    "match_threshold": 0.1,
+    "xfeat_top_k": 512,
+    "xfeat_score_threshold": 0.82,
+    "xfeat_engine": null,
+    "torch_threads": 2,
+    "device": "cuda"
+  },
+  "geometry": {
+    "runtime_library": "build/jetson_motion_runtime/libmotion_geometry_runtime.so",
+    "homography_essential_px": 1.35,
+    "max_reprojection_px": 1.5,
+    "min_parallax_deg": 1.0,
+    "min_anchors": 12
+  },
+  "depth": {
+    "engine": "weights/engines/depth_anything_xavier_fp16.engine"
+  },
+  "correction": {
+    "use_regional": true,
+    "use_native_regional": true
+  },
+  "output": {
+    "directory": "motion_stereo/output",
+    "save_depth_npy": true,
+    "save_report_json": true,
+    "evaluate_pipe_landmark": true
+  },
+  "benchmark": {
+    "warmup_frames": [5, 6],
+    "measured_frames": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+    "offsets_cm": [
+      [5, 0], [10, 0], [15, 0], [20, 0], [25, 0],
+      [-5, 0], [-10, 0], [-15, 0], [-20, 0], [-25, 0],
+      [0, 5], [0, 10], [5, 5], [5, 10], [-5, 5], [-5, 10]
+    ]
+  }
+}
